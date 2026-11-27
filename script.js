@@ -52,17 +52,47 @@ function showToast(message, type = "info") {
    USER + PROGRAMME
 ========================================================= */
 
-let user = loadUser();
+let user = null;
+
+function hasScheduleData() {
+    return typeof PROGRAMS !== "undefined"
+        && typeof SCHEDULES !== "undefined"
+        && typeof MINOR_HONORS !== "undefined";
+}
+
+function isValidStudentId(value) {
+    if (typeof value !== "string") return false;
+    const trimmed = value.trim();
+    if (trimmed.length < 5 || trimmed.length > 80) return false;
+    // Allow college emails (e.g. aashi.26b15310028@abes.ac.in) or 5-30 char IDs without spaces
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed) || /^[A-Za-z0-9._/-]{5,30}$/.test(trimmed);
+}
+
+function normalizeStudentId(value) {
+    const trimmed = value.trim();
+    return trimmed.includes("@") ? trimmed.toLowerCase() : trimmed;
+}
 
 function loadUser() {
+    if (!hasScheduleData()) return null;
     const saved = store.get("abesUser", null);
     if (!saved || typeof saved !== "object") return null;
-    if (!saved.studentId || !getProgram(saved.programId)) return null;
-    if (!(saved.minor in MINOR_HONORS)) saved.minor = "none";
+    if (typeof saved.name !== "string" || saved.name.trim().length < 2) return null;
+    if (typeof saved.studentId !== "string" || !isValidStudentId(saved.studentId)) return null;
+
+    const prog = getProgram(saved.programId);
+    if (!prog) return null;
+
+    saved.name = saved.name.trim();
+    saved.studentId = normalizeStudentId(saved.studentId);
+    if (prog.schedule === "btech2_ece" || !(saved.minor in MINOR_HONORS)) {
+        saved.minor = "none";
+    }
     return saved;
 }
 
 function getProgram(id) {
+    if (!hasScheduleData()) return null;
     return PROGRAMS.find((prog) => prog.id === id) || null;
 }
 
@@ -72,6 +102,8 @@ function populateProgramSelect(select, selectedId) {
     const placeholder = el("option", "", "Select your programme and branch");
     placeholder.value = "";
     select.appendChild(placeholder);
+
+    if (!hasScheduleData()) return;
 
     const groups = {};
     PROGRAMS.forEach((prog) => {
@@ -88,10 +120,27 @@ function populateProgramSelect(select, selectedId) {
     select.value = selectedId || "";
 }
 
-/* Minor / Honors only applies to B.Tech 2nd year */
+function populateMinorSelect(select) {
+    select.innerHTML = "";
+    const noneOption = el("option", "", "None");
+    noneOption.value = "none";
+    select.appendChild(noneOption);
+
+    if (!hasScheduleData()) return;
+
+    Object.entries(MINOR_HONORS).forEach(([key, paper]) => {
+        if (key === "none" || !paper) return;
+        const label = paper.note ? paper.name + " (" + paper.note + ")" : paper.name;
+        const option = el("option", "", label);
+        option.value = key;
+        select.appendChild(option);
+    });
+}
+
+/* Minor / Honors only applies to B.Tech 2nd year (ECE already has its own 8 Dec paper) */
 function toggleMinor(programSelect, wrap) {
     const prog = getProgram(programSelect.value);
-    const show = prog && prog.group === "B.Tech 2nd Year";
+    const show = Boolean(prog && prog.group === "B.Tech 2nd Year" && prog.schedule !== "btech2_ece");
     wrap.classList.toggle("hidden", !show);
 }
 
@@ -110,36 +159,53 @@ function programText(u) {
 
 function initLogin() {
     const programSelect = $("loginProgram");
+    const error = $("loginError");
     populateProgramSelect(programSelect, "");
+    populateMinorSelect($("loginMinor"));
 
+    if (!hasScheduleData()) {
+        error.textContent = "Schedule data failed to load. Make sure all project files are in the same folder.";
+    }
+
+    const clearError = () => {
+        if (error.textContent) error.textContent = "";
+    };
+
+    $("loginName").addEventListener("input", clearError);
+    $("loginId").addEventListener("input", clearError);
     programSelect.addEventListener("change", () => {
+        clearError();
         toggleMinor(programSelect, $("loginMinorWrap"));
     });
 
     $("loginForm").addEventListener("submit", (event) => {
         event.preventDefault();
+        error.textContent = "";
+
+        if (!hasScheduleData()) {
+            error.textContent = "Schedule data failed to load. Make sure schedule.js is in the same folder.";
+            return;
+        }
 
         const name = $("loginName").value.trim();
         const studentId = $("loginId").value.trim();
         const programId = programSelect.value;
-        const error = $("loginError");
-
-        error.textContent = "";
 
         if (name.length < 2) {
             error.textContent = "Enter your full name.";
+            $("loginName").focus();
             return;
         }
 
-        const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(studentId);
-const isPlainId = /^[A-Za-z0-9._/-]{5,30}$/.test(studentId);
-if ((!isEmail && !isPlainId) || studentId.length > 80) {
-    error.textContent = "Enter a valid Student ID (5-30 chars, no spaces) or college email.";
-    return;
-}  
+        if (!isValidStudentId(studentId)) {
+            error.textContent = "Enter a valid Student ID (5-30 chars, no spaces) or college email.";
+            $("loginId").focus();
+            return;
+        }
 
         if (!programId) {
             error.textContent = "Select your programme and branch to see your datesheet.";
+            programSelect.focus();
             return;
         }
 
@@ -147,7 +213,7 @@ if ((!isEmail && !isPlainId) || studentId.length > 80) {
 
         user = {
             name: name,
-            studentId: studentId,
+            studentId: normalizeStudentId(studentId),
             programId: programId,
             minor: minorWrapVisible ? $("loginMinor").value : "none"
         };
@@ -166,9 +232,10 @@ if ((!isEmail && !isPlainId) || studentId.length > 80) {
 }
 
 function logout() {
-    exitExamMode();
+    exitExamMode(true);
     store.remove("abesUser");
     user = null;
+    datesheetKey = "";
     selectedSubject = "";
     applyAuthState();
     window.scrollTo(0, 0);
@@ -191,6 +258,7 @@ function applyAuthState() {
 function initProfile() {
     const programSelect = $("profileProgram");
     populateProgramSelect(programSelect, "");
+    populateMinorSelect($("profileMinor"));
 
     programSelect.addEventListener("change", () => {
         toggleMinor(programSelect, $("profileMinorWrap"));
@@ -450,6 +518,12 @@ function buildSubjectButtons(container, onPick, activeSubject) {
     });
 }
 
+function setActiveSubjectButton(container, subject) {
+    container.querySelectorAll("button").forEach((btn) => {
+        btn.classList.toggle("active", btn.textContent === subject);
+    });
+}
+
 
 /* =========================================================
    PYQ LIBRARY
@@ -463,6 +537,7 @@ function renderPYQSubjects() {
 }
 
 function showPYQ(subject) {
+    setActiveSubjectButton($("pyqSubjects"), subject);
     const results = $("pyq-results");
     results.innerHTML = "";
     results.appendChild(el("h2", "", subject + " PYQs"));
@@ -504,7 +579,7 @@ function initPYQSearch() {
 ========================================================= */
 
 let selectedSubject = "";
-let doubts = loadDoubts();
+let doubts = [];
 
 function loadDoubts() {
     const saved = store.get("abesDoubts", []);
@@ -512,16 +587,19 @@ function loadDoubts() {
 
     // Older doubts had no id, author or time. Fill them in.
     return saved
-        .filter((item) => item && item.title && item.description)
-        .map((item) => ({
-            id: item.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
-            subject: item.subject || "General",
-            title: item.title,
-            description: item.description,
-            author: item.author || "ABES Student",
-            studentId: item.studentId || "",
-            createdAt: item.createdAt || null
-        }));
+        .filter((item) => item && typeof item.title === "string" && item.title.trim() && typeof item.description === "string" && item.description.trim())
+        .map((item) => {
+            const parsedTime = typeof item.createdAt === "number" ? item.createdAt : Date.parse(item.createdAt);
+            return {
+                id: item.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+                subject: typeof item.subject === "string" && item.subject.trim() ? item.subject.trim() : "General",
+                title: item.title.trim(),
+                description: item.description.trim(),
+                author: typeof item.author === "string" && item.author.trim() ? item.author.trim() : "ABES Student",
+                studentId: typeof item.studentId === "string" ? item.studentId : "",
+                createdAt: Number.isFinite(parsedTime) ? parsedTime : null
+            };
+        });
 }
 
 function saveDoubts() {
@@ -585,6 +663,9 @@ function postDoubt() {
 
     saveDoubts();
     renderDoubtSubjects();
+    if ($("doubtFilter").value && $("doubtFilter").value !== selectedSubject) {
+        $("doubtFilter").value = "";
+    }
     renderDoubts();
 
     titleInput.value = "";
@@ -657,6 +738,7 @@ function renderVideoSubjects() {
 }
 
 function showVideos(subject) {
+    setActiveSubjectButton($("videoSubjects"), subject);
     const results = $("video-results");
     results.innerHTML = "";
     results.appendChild(el("h2", "", subject + " video solutions"));
@@ -696,22 +778,28 @@ function startExamMode() {
 
     const exit = el("button", "", "EXIT EXAM MODE");
     exit.type = "button";
-    exit.addEventListener("click", exitExamMode);
+    exit.addEventListener("click", () => exitExamMode(false));
     message.appendChild(exit);
 
     window.scrollTo(0, 0);
 }
 
-function exitExamMode() {
+function exitExamMode(skipScroll) {
     document.body.classList.remove("exam-active");
     $("exam-message").innerHTML = "";
-    window.scrollTo(0, 0);
+    if (!skipScroll) window.scrollTo(0, 0);
 }
 
 
 /* =========================================================
    NAVIGATION (dashboard cards + sidebar highlight)
 ========================================================= */
+
+function setActiveNavLink(links, targetHref) {
+    links.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === targetHref);
+    });
+}
 
 function initNavigation() {
     document.querySelectorAll(".dashboard-card").forEach((card) => {
@@ -735,21 +823,31 @@ function initNavigation() {
         .map((link) => document.querySelector(link.getAttribute("href")))
         .filter(Boolean);
 
+    links.forEach((link) => {
+        link.addEventListener("click", () => {
+            setActiveNavLink(links, link.getAttribute("href"));
+        });
+    });
+
     if ("IntersectionObserver" in window) {
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (!entry.isIntersecting) return;
-                links.forEach((link) => {
-                    link.classList.toggle(
-                        "active",
-                        link.getAttribute("href") === "#" + entry.target.id
-                    );
-                });
+                setActiveNavLink(links, "#" + entry.target.id);
             });
         }, { rootMargin: "-30% 0px -60% 0px" });
 
         sections.forEach((section) => observer.observe(section));
     }
+
+    // Ensure bottom-most section (#exam-mode) highlights when scrolled to the bottom
+    window.addEventListener("scroll", () => {
+        if (!user || !sections.length) return;
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+        if (atBottom) {
+            setActiveNavLink(links, "#" + sections[sections.length - 1].id);
+        }
+    }, { passive: true });
 
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && document.body.classList.contains("exam-active")) {
@@ -774,6 +872,9 @@ function renderAll() {
 }
 
 function init() {
+    user = loadUser();
+    doubts = loadDoubts();
+
     initLogin();
     initProfile();
     initPYQSearch();
@@ -789,192 +890,3 @@ function init() {
 }
 
 init();
-/* =========================================================
-   ABESPHERE - MT-2 DATESHEET DATA
-   Source: ABES/COE/2026-27/050 (issued 23 Nov 2026)
-   NOTE: The college calls this a "Tentative" datesheet.
-   To update it later, edit ONLY this file.
-========================================================= */
-
-const EXAM_NAME = "MT-2";
-
-const EXAM_INFO = {
-    title: "Mid Term 2 Examinations",
-    session: "Odd Semester, Session 2026-27",
-    ref: "ABES/COE/2026-27/050",
-    issued: "23 November 2026",
-    tentative: true
-};
-
-/* All papers run 3:00 PM - 4:15 PM (IST) */
-const EXAM_START_TIME = "15:00";
-const EXAM_END_TIME = "16:15";
-
-/* p(date, paper code, paper name, optional note) */
-const p = (date, code, name, note = "") => ({ date, code, name, note });
-
-const SCHEDULES = {
-
-    /* ---------- B.Tech 1st year ---------- */
-
-    // CSE (8-15), DS, ECE, ME
-    btech1_b: [
-        p("2026-11-30", "25AS102", "Fundamentals of Linear Algebra and Statistics"),
-        p("2026-12-01", "25CS101", "Programming in C++"),
-        p("2026-12-02", "25HU102", "Design Thinking Innovation and Entrepreneurship"),
-        p("2026-12-03", "25ME101", "Basics of Mechanical & Automation Engineering"),
-        p("2026-12-04", "25HU101", "Soft Skills"),
-        p("2026-12-07", "25EC101", "Basics of Electronics Engineering")
-    ],
-
-    // CSE (1-7), AIML, ELCE
-    btech1_a: [
-        p("2026-11-30", "25AS102", "Fundamentals of Linear Algebra and Statistics"),
-        p("2026-12-01", "25CS101", "Programming in C++"),
-        p("2026-12-02", "25AI101", "Essentials of AI"),
-        p("2026-12-03", "25AS101", "Applied Physics"),
-        p("2026-12-04", "25AS103", "Environment & Sustainability"),
-        p("2026-12-07", "25EL101", "Basics of Electrical Engineering")
-    ],
-
-    /* ---------- B.Tech 2nd year ---------- */
-
-    // CSE-1, CSE-2
-    btech2_cse12: [
-        p("2026-11-30", "25OE309", "Discrete Mathematics"),
-        p("2026-12-01", "25CS301", "Object Oriented Programming Paradigm"),
-        p("2026-12-02", "25CS302", "Operating System"),
-        p("2026-12-03", "25VA301 / 25VA302", "Data Visualization / Fundamentals of Cloud Computing", "Elective: attend the one you opted for"),
-        p("2026-12-04", "25HU302", "Technical Communication"),
-        p("2026-12-07", "25CS303", "Advanced Data Structure")
-    ],
-
-    // CSE-3, CSEDS, AIML
-    btech2_cse3: [
-        p("2026-11-30", "25AS301", "Applied Maths for Computing Applications"),
-        p("2026-12-01", "25CS301", "Object Oriented Programming Paradigm"),
-        p("2026-12-02", "25CS302", "Operating System"),
-        p("2026-12-03", "25VA301 / 25VA302", "Data Visualization / Fundamentals of Cloud Computing", "Elective: attend the one you opted for"),
-        p("2026-12-04", "25HU301", "Universal Human Values & Professional Ethics"),
-        p("2026-12-07", "25CS303", "Advanced Data Structure")
-    ],
-
-    // ELCE
-    btech2_elce: [
-        p("2026-11-30", "25AS302", "Applied Mathematics for Engineering Applications"),
-        p("2026-12-01", "25EL301", "Digital Electronics"),
-        p("2026-12-02", "25EL302", "Electrical Measurements & Instrumentation"),
-        p("2026-12-03", "25VA304 / 25VA305", "Electric Vehicle Fundamentals / Sensors and Instrumentation", "Elective: attend the one you opted for"),
-        p("2026-12-04", "25HU301", "Universal Human Values & Professional Ethics"),
-        p("2026-12-07", "25CS303", "Advanced Data Structure")
-    ],
-
-    // ECE
-    btech2_ece: [
-        p("2026-11-30", "25EC301", "Electronic Devices"),
-        p("2026-12-01", "25EC302", "Network and Systems"),
-        p("2026-12-02", "25EC303", "Digital System Design"),
-        p("2026-12-03", "25VA301 / 25HAI301", "Data Visualization", "Regular / Honors Degree"),
-        p("2026-12-04", "25HU302", "Technical Communication"),
-        p("2026-12-07", "25OE306", "Advance Data Structures"),
-        p("2026-12-08", "25VA303 / 25HEC301", "Electronic Circuit Design using SPICE Modelling", "Regular / Honors Degree")
-    ],
-
-    // ME
-    btech2_me: [
-        p("2026-11-30", "25AS302", "Applied Mathematics for Engineering Applications"),
-        p("2026-12-01", "25ME301", "Material Science and Engineering"),
-        p("2026-12-02", "25ME302", "Engineering Thermodynamics"),
-        p("2026-12-03", "25ME303", "Mechanics of Solid"),
-        p("2026-12-04", "25HU301", "Universal Human Values & Professional Ethics"),
-        p("2026-12-07", "25VA305 / 25VA306", "Sensors and Instrumentation / Fundamentals of Digital Automotive & Design", "Elective: attend the one you opted for")
-    ],
-
-    /* ---------- BCA ---------- */
-
-    bca1: [
-        p("2026-11-30", "26BC101", "Introduction to New Age Computer Science"),
-        p("2026-12-01", "26BC103", "Computer Organization"),
-        p("2026-12-02", "26BC104", "Foundations of Mathematics-I"),
-        p("2026-12-03", "26MD101", "Environment and Sustainability"),
-        p("2026-12-04", "26VA101", "Professional Communication"),
-        p("2026-12-07", "26BC102", "Problem Solving in C")
-    ],
-
-    /* ---------- MCA ---------- */
-
-    mca1: [
-        p("2026-11-30", "25CA101", "Data Structure Using C++"),
-        p("2026-12-01", "25CA102", "Operating System"),
-        p("2026-12-02", "25CA103", "Essentials of Mathematics"),
-        p("2026-12-03", "25VC101", "Web Designing-I"),
-        p("2026-12-04", "25HM101", "Soft Skills-I"),
-        p("2026-12-07", "25CA104", "Essentials of AI")
-    ],
-
-    mca2: [
-        p("2026-11-30", "25CA301", "Design and Analysis of Algorithm"),
-        p("2026-12-01", "25CA303", "Computer Networks"),
-        p("2026-12-02", "25DE001 / 25DE002 / 25DE003", "Block chain / Data Analytics / Cyber security", "Elective: attend the one you opted for"),
-        p("2026-12-03", "25CA304_E1 / 25CA304_E2", "Advance Machine Learning / Cloud Technology-II", "Elective: attend the one you opted for"),
-        p("2026-12-04", "25CA302", "Agile S/w Development & S/w Testing")
-    ],
-
-    /* ---------- M.Tech ---------- */
-
-    mtech1_cse: [
-        p("2026-11-30", "26MCS101", "Advance Data Structures & Algorithms"),
-        p("2026-12-01", "26MCS022", "Cloud Computing & DevOps"),
-        p("2026-12-02", "26MCS102", "Distributed System"),
-        p("2026-12-03", "26MCS011", "Machine Learning"),
-        p("2026-12-04", "26MVA101", "Mathematical Computing and Research Methodology")
-    ],
-
-    mtech1_ece: [
-        p("2026-11-30", "25MEC101", "Advanced Engineering Mathematics"),
-        p("2026-12-01", "25MEC102", "Advanced Digital Communication"),
-        p("2026-12-02", "25MEC012", "Information Theory"),
-        p("2026-12-03", "25MEC021", "Optical Communication"),
-        p("2026-12-04", "25MHU101", "Research Process & Methodology")
-    ]
-};
-
-/* Optional extra papers for 2nd-year students (Tue 8 Dec) */
-const MINOR_HONORS = {
-    none: null,
-    ev: p("2026-12-08", "25MEV301 / 25HEV301", "Electric Vehicle Fundamentals", "Minor / Honors Degree"),
-    analytics: p("2026-12-08", "25MAI301", "Introduction to Data Analytics", "Minor Degree")
-};
-
-/* What students pick on the login page */
-const PROGRAMS = [
-    // B.Tech 1st year
-    { id: "bt1-cse-a",  group: "B.Tech 1st Year", label: "CSE (Sections 1-7)",  year: 1, schedule: "btech1_a" },
-    { id: "bt1-aiml",   group: "B.Tech 1st Year", label: "AIML",                year: 1, schedule: "btech1_a" },
-    { id: "bt1-elce",   group: "B.Tech 1st Year", label: "ELCE",                year: 1, schedule: "btech1_a" },
-    { id: "bt1-cse-b",  group: "B.Tech 1st Year", label: "CSE (Sections 8-15)", year: 1, schedule: "btech1_b" },
-    { id: "bt1-ds",     group: "B.Tech 1st Year", label: "DS",                  year: 1, schedule: "btech1_b" },
-    { id: "bt1-ece",    group: "B.Tech 1st Year", label: "ECE",                 year: 1, schedule: "btech1_b" },
-    { id: "bt1-me",     group: "B.Tech 1st Year", label: "ME",                  year: 1, schedule: "btech1_b" },
-
-    // B.Tech 2nd year
-    { id: "bt2-cse1",   group: "B.Tech 2nd Year", label: "CSE-1",               year: 2, schedule: "btech2_cse12" },
-    { id: "bt2-cse2",   group: "B.Tech 2nd Year", label: "CSE-2",               year: 2, schedule: "btech2_cse12" },
-    { id: "bt2-cse3",   group: "B.Tech 2nd Year", label: "CSE-3",               year: 2, schedule: "btech2_cse3" },
-    { id: "bt2-csds",   group: "B.Tech 2nd Year", label: "CSEDS",               year: 2, schedule: "btech2_cse3" },
-    { id: "bt2-aiml",   group: "B.Tech 2nd Year", label: "AIML",                year: 2, schedule: "btech2_cse3" },
-    { id: "bt2-elce",   group: "B.Tech 2nd Year", label: "ELCE",                year: 2, schedule: "btech2_elce" },
-    { id: "bt2-ece",    group: "B.Tech 2nd Year", label: "ECE",                 year: 2, schedule: "btech2_ece" },
-    { id: "bt2-me",     group: "B.Tech 2nd Year", label: "ME",                  year: 2, schedule: "btech2_me" },
-
-    // BCA
-    { id: "bca1",       group: "BCA",             label: "BCA 1st Year",        year: 1, schedule: "bca1" },
-
-    // MCA
-    { id: "mca1",       group: "MCA",             label: "MCA 1st Year",        year: 1, schedule: "mca1" },
-    { id: "mca2",       group: "MCA",             label: "MCA 2nd Year",        year: 2, schedule: "mca2" },
-
-    // M.Tech
-    { id: "mt1-cse",    group: "M.Tech",          label: "M.Tech CSE 1st Year", year: 1, schedule: "mtech1_cse" },
-    { id: "mt1-ece",    group: "M.Tech",          label: "M.Tech ECE 1st Year", year: 1, schedule: "mtech1_ece" }
-];
