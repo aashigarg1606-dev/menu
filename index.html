@@ -8,7 +8,53 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body class="logged-out">
+
+    <!-- LOGIN SCREEN (shown until the student signs in) -->
+    <div class="login-screen" id="loginScreen">
+
+        <div class="login-card">
+
+            <div class="login-brand">
+                <h1>ABESphere<span>.</span></h1>
+                <p>Your academic community</p>
+            </div>
+
+            <h2>Student login</h2>
+            <p class="login-sub">Sign in to see your PYQs, doubts and exam datesheet.</p>
+
+            <form id="loginForm" novalidate>
+
+                <label for="loginName">Full name</label>
+                <input type="text" id="loginName" placeholder="e.g. Aarav Sharma" autocomplete="name" maxlength="60">
+
+                <label for="loginId">Student ID</label>
+                <input type="text" id="loginId" placeholder="Your college Student ID" autocomplete="off" maxlength="20">
+
+                <label for="loginProgram">Programme and branch</label>
+                <select id="loginProgram"></select>
+
+                <div id="loginMinorWrap" class="hidden">
+                    <label for="loginMinor">Minor / Honors paper (optional)</label>
+                    <select id="loginMinor">
+                        <option value="none">None</option>
+                        <option value="ev">Electric Vehicle Fundamentals (Minor / Honors)</option>
+                        <option value="analytics">Introduction to Data Analytics (Minor)</option>
+                    </select>
+                </div>
+
+                <p class="form-error" id="loginError" role="alert"></p>
+
+                <button type="submit" class="btn-full">Log in</button>
+
+            </form>
+
+            <p class="login-note">Student ID verification will be added with the backend.</p>
+
+        </div>
+
+    </div>
+
 
     <div class="app-layout">
 
@@ -26,6 +72,10 @@
 
                 <a href="#dashboard" class="nav-link active">
                     <span>⌂</span> Dashboard
+                </a>
+
+                <a href="#datesheet" class="nav-link">
+                    <span>▦</span> MT-2 Datesheet
                 </a>
 
                 <a href="#pyq-section" class="nav-link">
@@ -71,10 +121,13 @@
                     <h3>Student Portal</h3>
                 </div>
 
-                <a href="#profile" class="topbar-profile">
-                    <span>♙</span>
-                    My Account
-                </a>
+                <div class="topbar-actions">
+                    <a href="#profile" class="topbar-profile">
+                        <span>♙</span>
+                        <span id="topbarName">My Account</span>
+                    </a>
+                    <button type="button" class="btn-ghost" id="logoutBtn">Log out</button>
+                </div>
 
             </div>
 
@@ -83,34 +136,16 @@
             <section class="welcome" id="welcome">
 
                 <div class="welcome-content">
-                    <p class="welcome-tag">YOUR ACADEMIC SPACE</p>
+                    <p class="welcome-tag" id="welcomeTag">YOUR ACADEMIC SPACE</p>
 
                     <h1>Everything you need,<br>
                         all in one place.</h1>
 
-                    <p>
+                    <p id="welcomeProgram">
                         Study smarter, clear your doubts,
                         explore solutions and prepare for exams.
                     </p>
                 </div>
-
-            </section>
-
-
-            <!-- LOGIN -->
-            <section class="login" id="login">
-
-                <h2>Student Login</h2>
-
-                <p>Enter your college Student ID to continue.</p>
-
-                <input
-                    type="text"
-                    id="studentId"
-                    placeholder="Enter your Student ID"
-                >
-
-                <button onclick="studentLogin()">LOGIN</button>
 
             </section>
 
@@ -128,36 +163,46 @@
 
                 <div class="dashboard-cards">
 
-                    <div class="dashboard-card"
-                         data-target="#pyq-section">
+                    <div class="dashboard-card" data-target="#datesheet" tabindex="0" role="link">
+                        <span class="card-icon">▦</span>
+                        <h3>MT-2 Datesheet</h3>
+                        <p>See your papers, dates and timings.</p>
+                        <span class="card-action">Open →</span>
+                    </div>
+
+                    <div class="dashboard-card" data-target="#pyq-section" tabindex="0" role="link">
                         <span class="card-icon">▤</span>
                         <h3>PYQ Library</h3>
                         <p>Explore previous-year questions and study materials.</p>
                         <span class="card-action">Explore →</span>
                     </div>
 
-                    <div class="dashboard-card"
-                         data-target="#doubt-section">
+                    <div class="dashboard-card" data-target="#doubt-section" tabindex="0" role="link">
                         <span class="card-icon">✎</span>
                         <h3>Doubt Hub</h3>
                         <p>Ask questions and learn with other students.</p>
                         <span class="card-action">Explore →</span>
                     </div>
 
-                    <div class="dashboard-card"
-                         data-target="#video-section">
+                    <div class="dashboard-card" data-target="#video-section" tabindex="0" role="link">
                         <span class="card-icon">▷</span>
                         <h3>Video Library</h3>
                         <p>Learn through recorded faculty explanations.</p>
                         <span class="card-action">Explore →</span>
                     </div>
 
-                    <div class="dashboard-card"
-                         data-target="#exam-mode">
+                    <div class="dashboard-card" data-target="#exam-mode" tabindex="0" role="link">
                         <span class="card-icon">◷</span>
                         <h3>Exam Mode</h3>
                         <p>Focus on preparation and reduce distractions.</p>
-                        <span class="card-action">Explore →</span>
+                        <span class="card-action">Start →</span>
+                    </div>
+
+                    <div class="dashboard-card" data-target="#profile" tabindex="0" role="link">
+                        <span class="card-icon">♙</span>
+                        <h3>My Profile</h3>
+                        <p>Update your name, branch and year.</p>
+                        <span class="card-action">Edit →</span>
                     </div>
 
                 </div>
@@ -170,11 +215,46 @@
 
                 <p class="section-label">STAY PREPARED</p>
 
-                <h2>Upcoming Examination</h2>
+                <h2 id="countdownTitle">Next MT-2 paper</h2>
 
-                <h3>MT-1 Countdown</h3>
+                <h3 id="countdownPaper">Loading...</h3>
+                <p id="countdownWhen" class="countdown-when"></p>
 
-                <div id="countdown">Loading...</div>
+                <div id="countdown" aria-live="off"></div>
+
+                <div class="progress-wrap">
+                    <div class="progress-bar"><div id="examProgress"></div></div>
+                    <p id="examProgressText"></p>
+                </div>
+
+            </section>
+
+
+            <!-- DATESHEET -->
+            <section class="datesheet" id="datesheet">
+
+                <div class="section-heading">
+                    <p class="section-label">MT-2 EXAMINATIONS</p>
+                    <h2>Your datesheet</h2>
+                    <p id="datesheetSub"></p>
+                </div>
+
+                <p class="notice" id="datesheetNotice"></p>
+
+                <div class="table-wrap">
+                    <table class="datesheet-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Paper</th>
+                                <th>Code</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="datesheetBody"></tbody>
+                    </table>
+                </div>
 
             </section>
 
@@ -185,34 +265,18 @@
                 <div class="section-heading">
                     <p class="section-label">STUDY RESOURCES</p>
                     <h2>PYQ Library</h2>
-                    <p>Find previous-year questions and study materials.</p>
+                    <p>Subjects shown here come from your MT-2 datesheet.</p>
                 </div>
 
                 <input
                     type="text"
                     id="pyqSearch"
-                    placeholder="Search for a subject or paper..."
+                    placeholder="Search your subjects..."
                 >
 
-                <div class="pyq-subjects">
+                <div class="pyq-subjects" id="pyqSubjects"></div>
 
-                    <button onclick="showPYQ('DC Circuits')">
-                        ⚡ DC CIRCUITS
-                    </button>
-
-                    <button onclick="showPYQ('Mathematics')">
-                        📐 MATHEMATICS
-                    </button>
-
-                    <button onclick="showPYQ('Programming')">
-                        💻 PROGRAMMING
-                    </button>
-
-                    <button onclick="showPYQ('Physics')">
-                        🔬 PHYSICS
-                    </button>
-
-                </div>
+                <p class="empty-note hidden" id="pyqEmpty">No subject matches your search.</p>
 
                 <div id="pyq-results" class="pyq-results">
                     <p>Select a subject to view available PYQs.</p>
@@ -230,23 +294,9 @@
                     <p>Ask questions, share doubts and help each other.</p>
                 </div>
 
-                <h3>Choose a Subject</h3>
+                <h3>Choose a subject</h3>
 
-                <div class="doubt-subjects">
-
-                    <button onclick="selectSubject('Physics')">
-                        🔬 PHYSICS
-                    </button>
-
-                    <button onclick="selectSubject('Mathematics')">
-                        📐 MATHEMATICS
-                    </button>
-
-                    <button onclick="selectSubject('Programming')">
-                        💻 PROGRAMMING
-                    </button>
-
-                </div>
+                <div class="doubt-subjects" id="doubtSubjects"></div>
 
                 <div class="doubt-form">
 
@@ -254,20 +304,25 @@
                         type="text"
                         id="doubtTitle"
                         placeholder="What is your doubt?"
+                        maxlength="150"
                     >
 
                     <textarea
                         id="doubtDescription"
                         placeholder="Explain your question here..."
+                        maxlength="1500"
                     ></textarea>
 
-                    <button onclick="postDoubt()">POST DOUBT</button>
+                    <button type="button" id="postDoubtBtn">POST DOUBT</button>
 
                 </div>
 
-                <div id="doubt-results">
-                    <h3>Recent Doubts</h3>
+                <div class="doubt-list-head">
+                    <h3>Recent doubts</h3>
+                    <select id="doubtFilter" aria-label="Filter doubts by subject"></select>
                 </div>
+
+                <div id="doubt-results"></div>
 
             </section>
 
@@ -281,21 +336,7 @@
                     <p>Learn through step-by-step faculty video explanations.</p>
                 </div>
 
-                <div class="video-subjects">
-
-                    <button onclick="showVideos('Physics')">
-                        🔬 PHYSICS
-                    </button>
-
-                    <button onclick="showVideos('Mathematics')">
-                        📐 MATHEMATICS
-                    </button>
-
-                    <button onclick="showVideos('Programming')">
-                        💻 PROGRAMMING
-                    </button>
-
-                </div>
+                <div class="video-subjects" id="videoSubjects"></div>
 
                 <div id="video-results">
                     <p>Select a subject to explore video solutions.</p>
@@ -323,12 +364,26 @@
                         <strong id="profileStudentId">Not entered</strong>
                     </p>
 
-                    <p>
-                        Course:
-                        <strong>B.Tech AIML</strong>
-                    </p>
+                    <div class="profile-form">
 
-                    <button onclick="editProfile()">EDIT PROFILE</button>
+                        <label for="profileNameInput">Name</label>
+                        <input type="text" id="profileNameInput" maxlength="60">
+
+                        <label for="profileProgram">Programme and branch</label>
+                        <select id="profileProgram"></select>
+
+                        <div id="profileMinorWrap" class="hidden">
+                            <label for="profileMinor">Minor / Honors paper (optional)</label>
+                            <select id="profileMinor">
+                                <option value="none">None</option>
+                                <option value="ev">Electric Vehicle Fundamentals (Minor / Honors)</option>
+                                <option value="analytics">Introduction to Data Analytics (Minor)</option>
+                            </select>
+                        </div>
+
+                        <button type="button" id="saveProfileBtn">SAVE PROFILE</button>
+
+                    </div>
 
                 </div>
 
@@ -349,15 +404,15 @@
                     <h3>🎯 Focus Mode</h3>
 
                     <p>
-                        Minimize distractions and concentrate
-                        on your upcoming examination.
+                        Hides everything except your countdown and datesheet.
+                        Press Esc to leave.
                     </p>
 
                 </div>
 
                 <div class="exam-options">
 
-                    <button onclick="startExamMode()">
+                    <button type="button" id="startExamBtn">
                         🚀 START EXAM MODE
                     </button>
 
@@ -379,6 +434,10 @@
 
     </div>
 
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <!-- schedule.js must load BEFORE script.js -->
+    <script src="schedule.js"></script>
     <script src="script.js"></script>
 
 </body>
