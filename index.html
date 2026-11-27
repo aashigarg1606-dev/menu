@@ -26,10 +26,13 @@
             <form id="loginForm" novalidate>
 
                 <label for="loginName">Full name</label>
-                <input type="text" id="loginName" placeholder="e.g. Aarav Sharma" autocomplete="name" maxlength="60">
+                <input type="text" id="loginName" placeholder="e.g. Aarav Sharma"
+                    autocomplete="name" maxlength="60">
 
-               <label for="loginId">Student ID / College Email</label>
-<input type="text" id="loginId" placeholder="e.g. aashi.26b15310028@abes.ac.in or 26B15310028" autocomplete="username" maxlength="80">
+                <label for="loginId">Student ID / College Email</label>
+                <input type="text" id="loginId"
+                    placeholder="e.g. aashi.26b15310028@abes.ac.in or 26B15310028"
+                    autocomplete="username" maxlength="80">
 
                 <label for="loginProgram">Programme and branch</label>
                 <select id="loginProgram"></select>
@@ -38,8 +41,6 @@
                     <label for="loginMinor">Minor / Honors paper (optional)</label>
                     <select id="loginMinor">
                         <option value="none">None</option>
-                        <option value="ev">Electric Vehicle Fundamentals (Minor / Honors)</option>
-                        <option value="analytics">Introduction to Data Analytics (Minor)</option>
                     </select>
                 </div>
 
@@ -54,7 +55,6 @@
         </div>
 
     </div>
-
 
     <div class="app-layout">
 
@@ -109,7 +109,6 @@
 
         </aside>
 
-
         <!-- MAIN CONTENT -->
         <main class="main-content">
 
@@ -131,7 +130,6 @@
 
             </div>
 
-
             <!-- WELCOME -->
             <section class="welcome" id="welcome">
 
@@ -148,7 +146,6 @@
                 </div>
 
             </section>
-
 
             <!-- DASHBOARD -->
             <section class="dashboard" id="dashboard">
@@ -209,7 +206,6 @@
 
             </section>
 
-
             <!-- EXAM COUNTDOWN -->
             <section class="countdown" id="countdown-section">
 
@@ -228,7 +224,6 @@
                 </div>
 
             </section>
-
 
             <!-- DATESHEET -->
             <section class="datesheet" id="datesheet">
@@ -258,7 +253,6 @@
 
             </section>
 
-
             <!-- PYQ LIBRARY -->
             <section class="pyq-section" id="pyq-section">
 
@@ -271,8 +265,7 @@
                 <input
                     type="text"
                     id="pyqSearch"
-                    placeholder="Search your subjects..."
-                >
+                    placeholder="Search your subjects...">
 
                 <div class="pyq-subjects" id="pyqSubjects"></div>
 
@@ -283,7 +276,6 @@
                 </div>
 
             </section>
-
 
             <!-- DOUBT HUB -->
             <section class="doubt-section" id="doubt-section">
@@ -304,14 +296,12 @@
                         type="text"
                         id="doubtTitle"
                         placeholder="What is your doubt?"
-                        maxlength="150"
-                    >
+                        maxlength="150">
 
                     <textarea
                         id="doubtDescription"
                         placeholder="Explain your question here..."
-                        maxlength="1500"
-                    ></textarea>
+                        maxlength="1500"></textarea>
 
                     <button type="button" id="postDoubtBtn">POST DOUBT</button>
 
@@ -325,7 +315,6 @@
                 <div id="doubt-results"></div>
 
             </section>
-
 
             <!-- VIDEO LIBRARY -->
             <section class="video-section" id="video-section">
@@ -343,7 +332,6 @@
                 </div>
 
             </section>
-
 
             <!-- PROFILE -->
             <section class="profile" id="profile">
@@ -376,8 +364,6 @@
                             <label for="profileMinor">Minor / Honors paper (optional)</label>
                             <select id="profileMinor">
                                 <option value="none">None</option>
-                                <option value="ev">Electric Vehicle Fundamentals (Minor / Honors)</option>
-                                <option value="analytics">Introduction to Data Analytics (Minor)</option>
                             </select>
                         </div>
 
@@ -388,7 +374,6 @@
                 </div>
 
             </section>
-
 
             <!-- EXAM MODE -->
             <section class="exam-mode" id="exam-mode">
@@ -416,12 +401,112 @@
                         🚀 START EXAM MODE
                     </button>
 
+                    <button
+                        type="button"
+                        id="panicToggleBtn"
+                        class="btn-panic-toggle"
+                        aria-pressed="false"
+                        aria-controls="panicEngine">
+                        <span class="panic-dot" aria-hidden="true"></span>
+                        <span>🔥 PANIC MODE: OFF</span>
+                    </button>
+
                 </div>
+
+                <p id="panicUrgencyNote" class="panic-urgency hidden"></p>
 
                 <div id="exam-message"></div>
 
-            </section>
+                <!-- PANIC MODE / LAST-NIGHT CRAM ENGINE -->
+                <div id="panicEngine" class="panic-engine hidden" aria-live="polite">
 
+                    <div class="panic-header">
+                        <div>
+                            <p class="panic-badge">⚡ LAST-NIGHT CRAM ENGINE</p>
+                            <h3>48-Hour Panic Mode</h3>
+                            <p class="panic-sub">Focus on the 20% of PYQ topics that drive 80% of marks, then run 15-min flash &amp; audio recaps.</p>
+                        </div>
+
+                        <div class="sprint-box">
+                            <span class="sprint-label">15-MIN CRAM SPRINT</span>
+                            <strong id="sprintTimer">15:00</strong>
+                            <div class="sprint-controls">
+                                <button type="button" id="sprintStartBtn" class="btn-mini">Start</button>
+                                <button type="button" id="sprintResetBtn" class="btn-mini btn-mini-ghost">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panic-subject-bar">
+                        <label for="panicSubjectSelect">Cramming for subject</label>
+                        <select id="panicSubjectSelect"></select>
+                    </div>
+
+                    <div class="panic-tabs" role="tablist" aria-label="Panic Mode tools">
+                        <button type="button" class="panic-tab active" data-panic-tab="heatmap" role="tab" aria-selected="true">
+                            🔥 80/20 Topic Heatmap
+                        </button>
+                        <button type="button" class="panic-tab" data-panic-tab="summaries" role="tab" aria-selected="false">
+                            🎧 15-Min Audio &amp; Flash Summaries
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: 80/20 TOPIC HEATMAP -->
+                    <div id="panicHeatmapPanel" class="panic-panel">
+                        <div class="heatmap-summary" id="heatmapSummary"></div>
+                        <div class="heatmap-controls">
+                            <button type="button" id="heatmapFilterBtn" class="btn-mini btn-mini-ghost" aria-pressed="false">
+                                Show Top 20% Only
+                            </button>
+                            <span class="heatmap-legend">
+                                <span class="legend-chip legend-hot">4-5/5 papers (High Yield)</span>
+                                <span class="legend-chip legend-warm">3/5 papers</span>
+                                <span class="legend-chip legend-cool">1-2/5 papers</span>
+                            </span>
+                        </div>
+                        <div id="heatmapList" class="heatmap-list"></div>
+                    </div>
+
+                    <!-- TAB 2: 15-MINUTE AUDIO / FLASH SUMMARIES -->
+                    <div id="panicSummariesPanel" class="panic-panel hidden">
+                        <div class="audio-toolbar">
+                            <div class="audio-main-controls">
+                                <button type="button" id="playAllAudioBtn" class="btn-audio">
+                                    ▶ Play 2-Min Audio Recap
+                                </button>
+                                <button type="button" id="stopAudioBtn" class="btn-mini btn-mini-ghost hidden">
+                                    ⏹ Stop Audio
+                                </button>
+                            </div>
+                            <div class="audio-speed-wrap">
+                                <label for="audioSpeedSelect">Speed</label>
+                                <select id="audioSpeedSelect">
+                                    <option value="1">1.0x</option>
+                                    <option value="1.25">1.25x</option>
+                                    <option value="1.5">1.5x</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="summary-filter-bar" id="summaryCategoryBar">
+                            <button type="button" class="cat-chip active" data-cat="all">All</button>
+                            <button type="button" class="cat-chip" data-cat="Formula">Formulas</button>
+                            <button type="button" class="cat-chip" data-cat="Derivation">Derivations</button>
+                            <button type="button" class="cat-chip" data-cat="Definition">Definitions</button>
+                        </div>
+
+                        <div id="flashCardWrap" class="flash-card-wrap"></div>
+
+                        <div class="flash-nav">
+                            <button type="button" id="flashPrevBtn" class="btn-mini btn-mini-ghost">← Previous</button>
+                            <span id="flashCounter" class="flash-counter"></span>
+                            <button type="button" id="flashNextBtn" class="btn-mini btn-mini-ghost">Next →</button>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
 
             <!-- FOOTER -->
             <footer class="site-footer">
@@ -439,7 +524,6 @@
     <!-- schedule.js must load BEFORE script.js -->
     <script src="schedule.js"></script>
     <script src="script.js"></script>
-   
 
 </body>
 </html>

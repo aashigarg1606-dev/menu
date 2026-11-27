@@ -85,7 +85,7 @@ const SCHEDULES = {
         p("2026-12-02", "25EC303", "Digital System Design"),
         p("2026-12-03", "25VA301 / 25HAI301", "Data Visualization", "Regular / Honors Degree"),
         p("2026-12-04", "25HU302", "Technical Communication"),
-        p("2026-12-07", "25OE306", "Advanced Data Structure"),
+        p("2026-12-07", "25OE306", "Advance Data Structures"),
         p("2026-12-08", "25VA303 / 25HEC301", "Electronic Circuit Design using SPICE Modelling", "Regular / Honors Degree")
     ],
 
@@ -124,7 +124,7 @@ const SCHEDULES = {
     mca2: [
         p("2026-11-30", "25CA301", "Design and Analysis of Algorithm"),
         p("2026-12-01", "25CA303", "Computer Networks"),
-        p("2026-12-02", "25DE001 / 25DE002 / 25DE003", "Blockchain / Data Analytics / Cyber Security", "Elective: attend the one you opted for"),
+        p("2026-12-02", "25DE001 / 25DE002 / 25DE003", "Block chain / Data Analytics / Cyber security", "Elective: attend the one you opted for"),
         p("2026-12-03", "25CA304_E1 / 25CA304_E2", "Advance Machine Learning / Cloud Technology-II", "Elective: attend the one you opted for"),
         p("2026-12-04", "25CA302", "Agile S/w Development & S/w Testing")
     ],
@@ -186,4 +186,69 @@ const PROGRAMS = [
     // M.Tech
     { id: "mt1-cse",    group: "M.Tech",          label: "M.Tech CSE 1st Year", year: 1, schedule: "mtech1_cse" },
     { id: "mt1-ece",    group: "M.Tech",          label: "M.Tech ECE 1st Year", year: 1, schedule: "mtech1_ece" }
+
+    // schedule.js - Data definitions for ABESphere application
+
+// ==== Exam Constants ====
+const EXAM_NAME = "MT-2";           // e.g., Mid‑Term 2
+const EXAM_START_TIME = "15:00";    // 24‑hour format
+const EXAM_END_TIME = "16:15";      // 24‑hour format
+
+// ==== Programme Definitions ====
+const PROGRAMS = [
+  { id: "btech2_ece", label: "B.Tech 2nd Year – ECE",   group: "B.Tech 2nd Year", schedule: "btech2_ece" },
+  { id: "btech2_cse", label: "B.Tech 2nd Year – CSE",   group: "B.Tech 2nd Year", schedule: "btech2_cse" },
+  { id: "bca",       label: "BCA",                     group: "BCA",             schedule: "bca" },
+  { id: "mca",       label: "MCA",                     group: "MCA",             schedule: "mca" },
+  { id: "mtech",     label: "M.Tech",                  group: "M.Tech",           schedule: "mtech" }
+];
+
+// ==== Datesheet Schedules ====
+// Keys must match the `schedule` field of a programme above.
+const SCHEDULES = {
+  btech2_ece: [
+    { date: "2023-12-01", name: "Signals & Systems",        code: "EE101", note: "" },
+    { date: "2023-12-03", name: "Electronic Devices",       code: "EE102", note: "" },
+    { date: "2023-12-05", name: "Digital Logic",            code: "EE103", note: "" },
+    { date: "2023-12-07", name: "Microprocessors",          code: "EE104", note: "" }
+    // …add remaining papers
+  ],
+  btech2_cse: [
+    { date: "2023-12-01", name: "Data Structures",         code: "CS201", note: "" },
+    { date: "2023-12-03", name: "Algorithms",              code: "CS202", note: "" },
+    { date: "2023-12-05", name: "Computer Organization",   code: "CS203", note: "" },
+    { date: "2023-12-07", name: "Operating Systems",       code: "CS204", note: "" }
+  ],
+  bca: [
+    { date: "2023-12-02", name: "Programming Fundamentals",code: "BC101", note: "" },
+    { date: "2023-12-04", name: "Web Technologies",        code: "BC102", note: "" }
+  ],
+  mca: [
+    { date: "2023-12-02", name: "Advanced DBMS",           code: "MC201", note: "" },
+    { date: "2023-12-04", name: "Distributed Systems",     code: "MC202", note: "" }
+  ],
+  mtech: [
+    { date: "2023-12-03", name: "Research Methodology",    code: "MT301", note: "" },
+    { date: "2023-12-05", name: "Special Topics",          code: "MT302", note: "" }
+  ]
+};
+
+// ==== Minor / Honors Papers (optional) ====
+const MINOR_HONORS = {
+  // Example entry – add or remove as needed
+  honors_ece_signal: { date: "2023-12-09", name: "Advanced Signal Processing (Honors)", code: "EE199", note: "Honors" }
+};
+
+// ==== Exam Meta Information ====
+const EXAM_INFO = {
+  tentative: true,                     // set to false once dates are final
+  ref: "ABES University Academic Calendar 2023‑24",
+  issued: "2023‑08‑15"
+};
+
+// ==== Panic‑Mode / Cram Data (optional) ====
+const PYQ_CRAM_DATA = {
+  // "Signals & Systems": { topics: ["Fourier Transform","Laplace Transform"], summaries:["Key formulas…"] },
+  // "Data Structures":   { topics: ["Trees","Graphs"],               summaries:["BST ops quick‑review…"] }
+};
 ];

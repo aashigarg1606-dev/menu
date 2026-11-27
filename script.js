@@ -2,7 +2,7 @@
    ABESPHERE - MAIN SCRIPT
    Requires schedule.js to be loaded first.
    (No API keys belong in this file. Keep them on a backend.)
-========================================================= */
+   ========================================================= */
 
 /* ---------- Small helpers ---------- */
 
@@ -37,7 +37,7 @@ const store = {
 };
 
 function showToast(message, type = "info") {
-    const box = $("toasts");
+    const box = $("#toasts");
     const toast = el("div", "toast " + type, message);
     box.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add("show"));
@@ -47,10 +47,9 @@ function showToast(message, type = "info") {
     }, 3200);
 }
 
-
 /* =========================================================
    USER + PROGRAMME
-========================================================= */
+   ========================================================= */
 
 let user = null;
 
@@ -152,16 +151,15 @@ function programText(u) {
         : prog.group + " - " + prog.label;
 }
 
-
 /* =========================================================
    LOGIN / LOGOUT
-========================================================= */
+   ========================================================= */
 
 function initLogin() {
-    const programSelect = $("loginProgram");
-    const error = $("loginError");
+    const programSelect = $("#loginProgram");
+    const error = $("#loginError");
     populateProgramSelect(programSelect, "");
-    populateMinorSelect($("loginMinor"));
+    populateMinorSelect($("#loginMinor"));
 
     if (!hasScheduleData()) {
         error.textContent = "Schedule data failed to load. Make sure all project files are in the same folder.";
@@ -171,14 +169,14 @@ function initLogin() {
         if (error.textContent) error.textContent = "";
     };
 
-    $("loginName").addEventListener("input", clearError);
-    $("loginId").addEventListener("input", clearError);
+    $("#loginName").addEventListener("input", clearError);
+    $("#loginId").addEventListener("input", clearError);
     programSelect.addEventListener("change", () => {
         clearError();
-        toggleMinor(programSelect, $("loginMinorWrap"));
+        toggleMinor(programSelect, $("#loginMinorWrap"));
     });
 
-    $("loginForm").addEventListener("submit", (event) => {
+    $("#loginForm").addEventListener("submit", (event) => {
         event.preventDefault();
         error.textContent = "";
 
@@ -187,19 +185,19 @@ function initLogin() {
             return;
         }
 
-        const name = $("loginName").value.trim();
-        const studentId = $("loginId").value.trim();
+        const name = $("#loginName").value.trim();
+        const studentId = $("#loginId").value.trim();
         const programId = programSelect.value;
 
         if (name.length < 2) {
             error.textContent = "Enter your full name.";
-            $("loginName").focus();
+            $("#loginName").focus();
             return;
         }
 
         if (!isValidStudentId(studentId)) {
             error.textContent = "Enter a valid Student ID (5-30 chars, no spaces) or college email.";
-            $("loginId").focus();
+            $("#loginId").focus();
             return;
         }
 
@@ -209,30 +207,32 @@ function initLogin() {
             return;
         }
 
-        const minorWrapVisible = !$("loginMinorWrap").classList.contains("hidden");
+        const minorWrapVisible = !$("#loginMinorWrap").classList.contains("hidden");
 
         user = {
             name: name,
             studentId: normalizeStudentId(studentId),
             programId: programId,
-            minor: minorWrapVisible ? $("loginMinor").value : "none"
+            minor: minorWrapVisible ? $("#loginMinor").value : "none"
         };
 
         store.set("abesUser", user);
 
-        $("loginForm").reset();
-        toggleMinor(programSelect, $("loginMinorWrap"));
+        $("#loginForm").reset();
+        toggleMinor(programSelect, $("#loginMinorWrap"));
 
         applyAuthState();
         window.scrollTo(0, 0);
         showToast("Welcome to ABESphere, " + user.name.split(" ")[0] + "!", "success");
     });
 
-    $("logoutBtn").addEventListener("click", logout);
+    $("#logoutBtn").addEventListener("click", logout);
 }
 
 function logout() {
     exitExamMode(true);
+    togglePanicMode(false, true);
+    resetSprintTimer();
     store.remove("abesUser");
     user = null;
     datesheetKey = "";
@@ -250,24 +250,23 @@ function applyAuthState() {
     }
 }
 
-
 /* =========================================================
    PROFILE
-========================================================= */
+   ========================================================= */
 
 function initProfile() {
-    const programSelect = $("profileProgram");
+    const programSelect = $("#profileProgram");
     populateProgramSelect(programSelect, "");
-    populateMinorSelect($("profileMinor"));
+    populateMinorSelect($("#profileMinor"));
 
     programSelect.addEventListener("change", () => {
-        toggleMinor(programSelect, $("profileMinorWrap"));
+        toggleMinor(programSelect, $("#profileMinorWrap"));
     });
 
-    $("saveProfileBtn").addEventListener("click", () => {
+    $("#saveProfileBtn").addEventListener("click", () => {
         if (!user) return;
 
-        const name = $("profileNameInput").value.trim();
+        const name = $("#profileNameInput").value.trim();
         const programId = programSelect.value;
 
         if (name.length < 2) {
@@ -280,11 +279,11 @@ function initProfile() {
             return;
         }
 
-        const minorVisible = !$("profileMinorWrap").classList.contains("hidden");
+        const minorVisible = !$("#profileMinorWrap").classList.contains("hidden");
 
         user.name = name;
         user.programId = programId;
-        user.minor = minorVisible ? $("profileMinor").value : "none";
+        user.minor = minorVisible ? $("#profileMinor").value : "none";
 
         store.set("abesUser", user);
 
@@ -295,22 +294,21 @@ function initProfile() {
 }
 
 function renderProfile() {
-    $("profileName").textContent = user.name;
-    $("profileStudentId").textContent = user.studentId;
-    $("profileNameInput").value = user.name;
-    $("profileProgram").value = user.programId;
-    toggleMinor($("profileProgram"), $("profileMinorWrap"));
-    $("profileMinor").value = user.minor || "none";
+    $("#profileName").textContent = user.name;
+    $("#profileStudentId").textContent = user.studentId;
+    $("#profileNameInput").value = user.name;
+    $("#profileProgram").value = user.programId;
+    toggleMinor($("#profileProgram"), $("#profileMinorWrap"));
+    $("#profileMinor").value = user.minor || "none";
 
-    $("topbarName").textContent = user.name.split(" ")[0];
-    $("welcomeTag").textContent = "WELCOME, " + user.name.toUpperCase();
-    $("welcomeProgram").textContent = programText(user);
+    $("#topbarName").textContent = user.name.split(" ")[0];
+    $("#welcomeTag").textContent = "WELCOME, " + user.name.toUpperCase();
+    $("#welcomeProgram").textContent = programText(user);
 }
-
 
 /* =========================================================
    MT-2 PAPERS FOR THE LOGGED-IN STUDENT
-========================================================= */
+   ========================================================= */
 
 function toDate(dateString, time) {
     // Datesheet times are IST (+05:30), whatever the device time zone is.
@@ -364,10 +362,9 @@ function getSubjects() {
     return names;
 }
 
-
 /* =========================================================
    DATESHEET TABLE
-========================================================= */
+   ========================================================= */
 
 let datesheetKey = "";
 
@@ -379,15 +376,15 @@ function renderDatesheet(force) {
     if (!force && key === datesheetKey) return;
     datesheetKey = key;
 
-    const body = $("datesheetBody");
+    const body = $("#datesheetBody");
     body.innerHTML = "";
 
     const prog = getProgram(user.programId);
-    $("datesheetSub").textContent = prog
+    $("#datesheetSub").textContent = prog
         ? "Showing papers for " + programText(user) + ". All papers run 3:00 PM to 4:15 PM."
         : "";
 
-    $("datesheetNotice").textContent =
+    $("#datesheetNotice").textContent =
         (EXAM_INFO.tentative ? "Tentative datesheet. " : "") +
         "Source: " + EXAM_INFO.ref + ", issued " + EXAM_INFO.issued +
         ". Confirm with your department if anything changes.";
@@ -427,10 +424,9 @@ function renderDatesheet(force) {
     });
 }
 
-
 /* =========================================================
    COUNTDOWN (counts down to YOUR next paper)
-========================================================= */
+   ========================================================= */
 
 function updateCountdown() {
     if (!user) return;
@@ -438,10 +434,10 @@ function updateCountdown() {
     const papers = getPapers();
     const now = Date.now();
 
-    const box = $("countdown");
-    const paperEl = $("countdownPaper");
-    const whenEl = $("countdownWhen");
-    const title = $("countdownTitle");
+    const box = $("#countdown");
+    const paperEl = $("#countdownPaper");
+    const whenEl = $("#countdownWhen");
+    const title = $("#countdownTitle");
 
     const live = papers.find((paper) => paperStatus(paper, now) === "live");
     const next = papers.find((paper) => paperStatus(paper, now) === "upcoming");
@@ -450,8 +446,8 @@ function updateCountdown() {
     // Progress
     const total = papers.length;
     const percent = total ? Math.round((doneCount / total) * 100) : 0;
-    $("examProgress").style.width = percent + "%";
-    $("examProgressText").textContent = total
+    $("#examProgress").style.width = percent + "%";
+    $("#examProgressText").textContent = total
         ? doneCount + " of " + total + " " + EXAM_NAME + " papers completed"
         : "";
 
@@ -481,12 +477,12 @@ function updateCountdown() {
         return;
     }
 
-    const difference = next.start - now;
+    const diff = next.start - now;
 
-    const days = Math.floor(difference / 86400000);
-    const hours = Math.floor((difference % 86400000) / 3600000);
-    const minutes = Math.floor((difference % 3600000) / 60000);
-    const seconds = Math.floor((difference % 60000) / 1000);
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
 
     title.textContent = "Next " + EXAM_NAME + " paper";
     paperEl.textContent = next.name + " (" + next.code + ")";
@@ -501,10 +497,9 @@ function updateCountdown() {
     renderDatesheet(false);
 }
 
-
 /* =========================================================
    SUBJECT BUTTONS (shared by PYQ, Doubt Hub, Videos)
-========================================================= */
+   ========================================================= */
 
 function buildSubjectButtons(container, onPick, activeSubject) {
     container.innerHTML = "";
@@ -524,42 +519,47 @@ function setActiveSubjectButton(container, subject) {
     });
 }
 
-
 /* =========================================================
    PYQ LIBRARY
-========================================================= */
+   ========================================================= */
 
 function renderPYQSubjects() {
-    buildSubjectButtons($("pyqSubjects"), showPYQ, "");
-    $("pyqSearch").value = "";
-    $("pyqEmpty").classList.add("hidden");
-    $("pyq-results").innerHTML = "<p>Select a subject to view available PYQs.</p>";
+    buildSubjectButtons($("#pyqSubjects"), showPYQ, "");
+    $("#pyqSearch").value = "";
+    $("#pyqEmpty").classList.add("hidden");
+    $("#pyq-results").innerHTML = "<p>Select a subject to view available PYQs.</p>";
 }
 
 function showPYQ(subject) {
-    setActiveSubjectButton($("pyqSubjects"), subject);
-    const results = $("pyq-results");
+    setActiveSubjectButton($("#pyqSubjects"), subject);
+    const results = $("#pyq-results");
     results.innerHTML = "";
-    results.appendChild(el("h2", "", subject + " PYQs"));
+
+    const head = el("div", "pyq-result-head");
+    head.appendChild(el("h2", "", subject + " PYQs"));
+
+    const cramBtn = el("button", "btn-mini", "🔥 80/20 Topic Heatmap");
+    cramBtn.type = "button";
+    cramBtn.addEventListener("click", () => openPanicForSubject(subject));
+    head.appendChild(cramBtn);
+    results.appendChild(head);
 
     ["MT-1", "MT-2", "Semester exam"].forEach((test) => {
         const card = el("div", "pyq-card");
         card.appendChild(el("h3", "", test + " - previous year questions"));
         card.appendChild(el("p", "", "Study material and previous-year questions for " + subject + "."));
-
         const btn = el("button", "", "VIEW QUESTIONS");
         btn.type = "button";
         btn.addEventListener("click", () => {
             showToast(test + " material for " + subject + " is coming soon.");
         });
         card.appendChild(btn);
-
         results.appendChild(card);
     });
 }
 
 function initPYQSearch() {
-    $("pyqSearch").addEventListener("input", function () {
+    $("#pyqSearch").addEventListener("input", function () {
         const search = this.value.trim().toLowerCase();
         let visible = 0;
 
@@ -569,14 +569,13 @@ function initPYQSearch() {
             if (match) visible++;
         });
 
-        $("pyqEmpty").classList.toggle("hidden", visible > 0);
+        $("#pyqEmpty").classList.toggle("hidden", visible > 0);
     });
 }
 
-
 /* =========================================================
    DOUBT HUB
-========================================================= */
+   ========================================================= */
 
 let selectedSubject = "";
 let doubts = [];
@@ -587,7 +586,8 @@ function loadDoubts() {
 
     // Older doubts had no id, author or time. Fill them in.
     return saved
-        .filter((item) => item && typeof item.title === "string" && item.title.trim() && typeof item.description === "string" && item.description.trim())
+        .filter((item) => item && typeof item.title === "string" && item.title.trim()
+            && typeof item.description === "string" && item.description.trim())
         .map((item) => {
             const parsedTime = typeof item.createdAt === "number" ? item.createdAt : Date.parse(item.createdAt);
             return {
@@ -607,13 +607,13 @@ function saveDoubts() {
 }
 
 function renderDoubtSubjects() {
-    buildSubjectButtons($("doubtSubjects"), (subject) => {
+    buildSubjectButtons($("#doubtSubjects"), (subject) => {
         selectedSubject = subject;
         renderDoubtSubjects();
         showToast("Selected subject: " + subject);
     }, selectedSubject);
 
-    const filter = $("doubtFilter");
+    const filter = $("#doubtFilter");
     const current = filter.value;
     filter.innerHTML = "";
 
@@ -636,8 +636,8 @@ function renderDoubtSubjects() {
 function postDoubt() {
     if (!user) return;
 
-    const titleInput = $("doubtTitle");
-    const descInput = $("doubtDescription");
+    const titleInput = $("#doubtTitle");
+    const descInput = $("#doubtDescription");
     const title = titleInput.value.trim();
     const description = descInput.value.trim();
 
@@ -654,8 +654,8 @@ function postDoubt() {
     doubts.unshift({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
         subject: selectedSubject,
-        title: title,
-        description: description,
+        title,
+        description,
         author: user.name,
         studentId: user.studentId,
         createdAt: Date.now()
@@ -663,8 +663,8 @@ function postDoubt() {
 
     saveDoubts();
     renderDoubtSubjects();
-    if ($("doubtFilter").value && $("doubtFilter").value !== selectedSubject) {
-        $("doubtFilter").value = "";
+    if ($("#doubtFilter").value && $("#doubtFilter").value !== selectedSubject) {
+        $("#doubtFilter").value = "";
     }
     renderDoubts();
 
@@ -683,10 +683,10 @@ function deleteDoubt(id) {
 }
 
 function renderDoubts() {
-    const results = $("doubt-results");
+    const results = $("#doubt-results");
     results.innerHTML = "";
 
-    const filter = $("doubtFilter").value;
+    const filter = $("#doubtFilter").value;
     const list = filter ? doubts.filter((d) => d.subject === filter) : doubts;
 
     if (list.length === 0) {
@@ -727,19 +727,18 @@ function renderDoubts() {
     });
 }
 
-
 /* =========================================================
    VIDEO LIBRARY
-========================================================= */
+   ========================================================= */
 
 function renderVideoSubjects() {
-    buildSubjectButtons($("videoSubjects"), showVideos, "");
-    $("video-results").innerHTML = "<p>Select a subject to explore video solutions.</p>";
+    buildSubjectButtons($("#videoSubjects"), showVideos, "");
+    $("#video-results").innerHTML = "<p>Select a subject to explore video solutions.</p>";
 }
 
 function showVideos(subject) {
-    setActiveSubjectButton($("videoSubjects"), subject);
-    const results = $("video-results");
+    setActiveSubjectButton($("#videoSubjects"), subject);
+    const results = $("#video-results");
     results.innerHTML = "";
     results.appendChild(el("h2", "", subject + " video solutions"));
 
@@ -750,25 +749,22 @@ function showVideos(subject) {
         const card = el("div", "video-card");
         card.appendChild(el("h3", "", subject + " - " + topic));
         card.appendChild(el("p", "", text));
-
         const btn = el("button", "", "▶ WATCH VIDEO");
         btn.type = "button";
         btn.addEventListener("click", () => {
             showToast(subject + " - " + topic + " videos are coming soon.");
         });
         card.appendChild(btn);
-
         results.appendChild(card);
     });
 }
 
-
 /* =========================================================
    EXAM MODE
-========================================================= */
+   ========================================================= */
 
 function startExamMode() {
-    const message = $("exam-message");
+    const message = $("#exam-message");
 
     document.body.classList.add("exam-active");
 
@@ -786,107 +782,75 @@ function startExamMode() {
 
 function exitExamMode(skipScroll) {
     document.body.classList.remove("exam-active");
-    $("exam-message").innerHTML = "";
+    $("#exam-message").innerHTML = "";
     if (!skipScroll) window.scrollTo(0, 0);
 }
 
-
 /* =========================================================
-   NAVIGATION (dashboard cards + sidebar highlight)
-========================================================= */
+   PANIC MODE / LAST-NIGHT CRAM ENGINE
+   ========================================================= */
 
-function setActiveNavLink(links, targetHref) {
-    links.forEach((link) => {
-        link.classList.toggle("active", link.getAttribute("href") === targetHref);
-    });
+let panicActive = false;
+let panicTab = "heatmap";
+let panicFilterTopOnly = false;
+let panicCategory = "all";
+let panicCardIndex = 0;
+let cramDone = {};
+
+let sprintSeconds = 15 * 60;
+let sprintInterval = null;
+
+let audioPlaying = false;
+let audioRunId = 0;
+let audioPlayingIndex = -1;
+
+function getCramSubjectKey(subject) {
+    return (user ? user.studentId : "guest") + "|" + subject;
 }
 
-function initNavigation() {
-    document.querySelectorAll(".dashboard-card").forEach((card) => {
-        const go = () => {
-            const section = document.querySelector(card.dataset.target);
-            if (section) section.scrollIntoView({ behavior: "smooth" });
-        };
+function getDoneSet(subject) {
+    const key = getCramSubjectKey(subject);
+    return Array.isArray(cramDone[key]) ? cramDone[key] : [];
+}
 
-        card.addEventListener("click", go);
-        card.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                go();
-            }
-        });
-    });
+function toggleCramItemDone(subject, itemKey) {
+    const key = getCramSubjectKey(subject);
+    const list = getDoneSet(subject).slice();
+    const idx = list.indexOf(itemKey);
+    if (idx >= 0) list.splice(idx, 1);
+    else list.push(itemKey);
+    cramDone[key] = list;
+    store.set("abesCramDone", cramDone);
+}
 
-    // Highlight the sidebar link of the section currently on screen
-    const links = Array.from(document.querySelectorAll(".sidebar .nav-link"));
-    const sections = links
-        .map((link) => document.querySelector(link.getAttribute("href")))
-        .filter(Boolean);
-
-    links.forEach((link) => {
-        link.addEventListener("click", () => {
-            setActiveNavLink(links, link.getAttribute("href"));
-        });
-    });
-
-    if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                setActiveNavLink(links, "#" + entry.target.id);
-            });
-        }, { rootMargin: "-30% 0px -60% 0px" });
-
-        sections.forEach((section) => observer.observe(section));
+function getCramData(subject) {
+    if (typeof PYQ_CRAM_DATA !== "undefined" && PYQ_CRAM_DATA[subject]) {
+        return PYQ_CRAM_DATA[subject];
     }
 
-    // Ensure bottom-most section (#exam-mode) highlights when scrolled to the bottom
-    window.addEventListener("scroll", () => {
-        if (!user || !sections.length) return;
-        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
-        if (atBottom) {
-            setActiveNavLink(links, "#" + sections[sections.length - 1].id);
-        }
-    }, { passive: true });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && document.body.classList.contains("exam-active")) {
-            exitExamMode();
-        }
-    });
+    // Fallback generic data
+    return {
+        topics: [
+            t("Unit 1-2", subject + ": Core Theorems & Fundamental Derivations", 4, 5, 14, "Derivation"),
+            t("Unit 3", subject + ": High-Frequency Numerical Problem Patterns", 4, 5, 12, "Numerical"),
+            t("Unit 4", subject + ": System Architecture / Process Models", 3, 5, 9, "Concept"),
+            t("Unit 5", subject + ": Applied Case Studies & Short-Note Definitions", 2, 5, 7, "Concept"),
+            t("Unit 1", subject + ": Introductory Terminology & Classifications", 1, 5, 4, "Concept")
+        ],
+        summaries: [
+            s("Definition", subject + " - Core Definitions & Scope", 2, [
+                "Focus first on standard definitions and block diagrams repeated in Section A (2-mark questions).",
+                "Pair each definition with one concrete real‑world example."
+            ], "Keep Section A answers to 3‑4 crisp lines so you save time for 10-mark numericals."),
+            s("Formula", subject + " - Formula & Unit Sanity Checklist", 2, [
+                "Write the base formula before substituting values—marks for steps.",
+                "Verify SI unit conversions before computing final numeric answers."
+            ], "Box every final answer with units so the examiner spots it immediately."),
+            s("Derivation", subject + " - Derivation Structure Template", 2, [
+                "State assumptions → draw labeled diagram → derive governing equation → highlight boxed result.",
+                "Practice the top 2 derivations from Units 1‑3 once without notes."
+            ], "Never skip intermediate substitution steps in 10‑mark derivations.")
+        ]
+    };
 }
 
-
-/* =========================================================
-   RENDER EVERYTHING + START
-========================================================= */
-
-function renderAll() {
-    renderProfile();
-    renderDatesheet(true);
-    updateCountdown();
-    renderPYQSubjects();
-    renderDoubtSubjects();
-    renderDoubts();
-    renderVideoSubjects();
-}
-
-function init() {
-    user = loadUser();
-    doubts = loadDoubts();
-
-    initLogin();
-    initProfile();
-    initPYQSearch();
-    initNavigation();
-
-    $("postDoubtBtn").addEventListener("click", postDoubt);
-    $("doubtFilter").addEventListener("change", renderDoubts);
-    $("startExamBtn").addEventListener("click", startExamMode);
-
-    applyAuthState();
-
-    setInterval(updateCountdown, 1000);
-}
-
-init();
