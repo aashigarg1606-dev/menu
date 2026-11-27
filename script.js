@@ -131,10 +131,12 @@ function initLogin() {
             return;
         }
 
-        if (!/^[A-Za-z0-9]{5,20}$/.test(studentId)) {
-            error.textContent = "Student ID should be 5 to 20 letters or numbers, with no spaces.";
-            return;
-        }
+        const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(studentId);
+const isPlainId = /^[A-Za-z0-9._/-]{5,30}$/.test(studentId);
+if ((!isEmail && !isPlainId) || studentId.length > 80) {
+    error.textContent = "Enter a valid Student ID (5-30 chars, no spaces) or college email.";
+    return;
+}  
 
         if (!programId) {
             error.textContent = "Select your programme and branch to see your datesheet.";
