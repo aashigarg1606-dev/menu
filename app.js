@@ -10,13 +10,46 @@ window.EXAM_NAME       = "MT-2";          // shown in header & countdown
 window.EXAM_START_TIME = "15:00";         // 3 pm IST
 window.EXAM_END_TIME   = "16:15";         // 4:15 pm IST
 
+
 window.PROGRAMS = [
-  { id: "btech2_ece",  label: "B.Tech 2nd Year – ECE",   group: "B.Tech 2nd Year", schedule: "btech2_ece" },
-  { id: "btech2_cse",  label: "B.Tech 2nd Year – CSE",   group: "B.Tech 2nd Year", schedule: "btech2_cse" },
-  { id: "bca",         label: "BCA",                     group: "BCA",            schedule: "bca" },
-  { id: "mca",         label: "MCA",                     group: "MCA",            schedule: "mca" },
-  { id: "mtech",       label: "M.Tech",                  group: "M.Tech",          schedule: "mtech" }
+  {
+    id: "btech1_aiml",
+    label: "B.Tech 1st Year – AIML",
+    group: "B.Tech 1st Year",
+    schedule: "btech1_aiml"
+  },
+  {
+    id: "btech2_ece",
+    label: "B.Tech 2nd Year – ECE",
+    group: "B.Tech 2nd Year",
+    schedule: "btech2_ece"
+  },
+  {
+    id: "btech2_cse",
+    label: "B.Tech 2nd Year – CSE",
+    group: "B.Tech 2nd Year",
+    schedule: "btech2_cse"
+  },
+  {
+    id: "bca",
+    label: "BCA",
+    group: "BCA",
+    schedule: "bca"
+  },
+  {
+    id: "mca",
+    label: "MCA",
+    group: "MCA",
+    schedule: "mca"
+  },
+  {
+    id: "mtech",
+    label: "M.Tech",
+    group: "M.Tech",
+    schedule: "mtech"
+  }
 ];
+
 
 window.SCHEDULES = {
   btech2_ece: [
@@ -42,7 +75,8 @@ window.SCHEDULES = {
   mtech: [
     { date: "2023-12-03", name: "Research Methodology",       code: "MT301", note: "" },
     { date: "2023-12-05", name: "Special Topics",             code: "MT302", note: "" }
-  ]
+  ],
+  btech1_aiml: []
 };
 
 window.MINOR_HONORS = {
@@ -186,17 +220,20 @@ function populateMinorSelect(select) {
 /* Show / hide minor dropdown */
 function toggleMinor(programSelect, wrap) {
     const prog = getProgram(programSelect.value);
-    const show = prog && prog.group === "B.Tech 2nd Year" && prog.schedule !== "btech2_ece";
+
+    const show = prog && prog.id === "btech2_ece";
+
     wrap.classList.toggle("hidden", !show);
+
+    if (!show) {
+        $("#loginMinor").value = "none";
+    }
 }
 
 /* Human‑readable programme text */
 function programText(u) {
     const prog = getProgram(u.programId);
-    if (!prog) return "";
-    return (prog.group === "BCA" || prog.group === "MCA" || prog.group === "M.Tech")
-        ? prog.label
-        : prog.group + " - " + prog.label;
+    return prog ? prog.label : "";
 }
 
 /* ---------- 6️⃣ LOGIN / LOGOUT (robust) ---------- */
