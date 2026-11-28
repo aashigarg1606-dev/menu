@@ -773,7 +773,7 @@ function startSprint() {
             sprintTimerId = null;
             showToast("Sprint finished!");
         }
-    }, 1000);
+}, 1000);
 }
 function resetSprintTimer() {
     if (sprintTimerId) clearInterval(sprintTimerId);
@@ -859,62 +859,3 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("keydown", e => {
     if (e.key === "Escape" && panicActive) togglePanicMode(false);
 });
-const programSelect = $("#loginProgram");
-populateProgramSelect(programSelect, "");
-
-/* -------------------------------------------------
-   USER + PROGRAMME
-   ------------------------------------------------- */
-
-let user = null;
-
-/* ... other helper functions ... */
-
-function initLogin() {
-    const programSelect = $("#loginProgram");   // <‑‑ matches the HTML ID
-    const error = $("#loginError");
-    populateProgramSelect(programSelect, "");
-    populateMinorSelect($("#loginMinor"));
-
-    if (!hasScheduleData()) {
-        error.textContent = "Schedule data failed to load. Make sure all project files are in the same folder.";
-    }
-
-    const clearError = () => {
-        if (error.textContent) error.textContent = "";
-    };
-
-    $("#loginName").addEventListener("input", clearError);
-    $("#loginId").addEventListener("input", clearError);
-    programSelect.addEventListener("change", () => {
-        clearError();
-        toggleMinor(programSelect, $("#loginMinorWrap"));
-    });
-
-    $("#loginForm").addEventListener("submit", (event) => {
-        event.preventDefault();
-        error.textContent = "";
-
-        if (!hasScheduleData()) {
-            error.textContent = "Schedule data failed to load. Make sure schedule.js is in the same folder.";
-            return;
-        }
-
-        const name = $("#loginName").value.trim();
-        const studentId = $("#loginId").value.trim();
-        const programId = programSelect.value;
-
-        /* … validation and login handling … */
-    });
-}
-
-/* -------------------------------------------------
-   INITIALISE APP
-   ------------------------------------------------- */
-
-document.addEventListener("DOMContentLoaded", () => {
-    /* other init … */
-    initLogin();            // ← make sure this runs after the page is ready
-});
-
-const programSelect = $("#loginProgram");
